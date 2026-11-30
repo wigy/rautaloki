@@ -103,7 +103,7 @@ describe('exercise feed', () => {
     const bw = (date: string, plan = 'bw-day-1') => ({ id: `${date}-${plan}`, kind: 'bodyweight' as const, plan, date, seconds: 40, exercises: [] })
     const due = (u: User) => exerciseFeed(u, ref, TODAY).events.filter((e) => e.id.startsWith('due/'))
 
-    it('plans the first day not done this week, at the last level, after body weight in the past week', () => {
+    it('plans the day after the one done last, at the last level, after body weight in the past week', () => {
       expect(due(user([], [bw('2026-11-23')]))).toEqual([
         expect.objectContaining({ title: 'Body weight, Day 2', start: TODAY, end: '2026-11-26', allDay: true, status: 'planned', kind: 'bodyweight' }),
       ])
@@ -123,10 +123,11 @@ describe('exercise feed', () => {
       expect(due(user([], []))).toHaveLength(0)
     })
 
-    it('takes the day done longest ago once every day is done this week', () => {
-      const all = ['bw-day-1', 'bw-day-2', 'bw-day-3', 'bw-day-4', 'bw-day-5']
-      const sessions = [bw('2026-11-23', 'bw-day-3'), ...all.filter((d) => d !== 'bw-day-3').map((d) => bw('2026-11-24', d))]
-      expect(due(user([], sessions))[0].title).toBe('Body weight, Day 3')
+    it('goes on from the day done last across weeks, and from the last day to the first', () => {
+      expect(due(user([], [bw('2026-11-19', 'bw-day-1')]))[0].title).toBe('Body weight, Day 2')
+      expect(due(user([], [bw('2026-11-23', 'bw-day-3'), bw('2026-11-24', 'bw-day-1')]))[0].title).toBe('Body weight, Day 2')
+      expect(due(user([], [bw('2026-11-24', 'bw-day-2'), bw('2026-11-24', 'bw-day-4')]))[0].title).toBe('Body weight, Day 5')
+      expect(due(user([], [bw('2026-11-24', 'bw-day-5')]))[0].title).toBe('Body weight, Day 1')
     })
   })
 

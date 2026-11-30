@@ -93,7 +93,8 @@ export function isRestDay(user: User, date: string): boolean {
 /**
  * The body weight day to do today, if one is due: not on a rest day, not when a session is
  * already done today, and only for someone who did body weight in the 7 days before today.
- * The day is the first not done this week, else the one done longest ago.
+ * The day is the one after the day done last, by date and then by order of entry, going
+ * from the last day back to the first; it carries over from one week to the next.
  */
 export function bodyweightDue(user: User, today: string): BwDay | null {
   if (isRestDay(user, today)) return null
@@ -101,10 +102,9 @@ export function bodyweightDue(user: User, today: string): BwDay | null {
   const weekAgo = addDays(today, -7)
   if (sessions.some((s) => s.date === today)) return null
   if (!sessions.some((s) => s.date >= weekAgo && s.date < today)) return null
-  const fresh = BW_DAYS.find((d) => !doneThisWeek(sessions, d.id, today))
-  if (fresh) return fresh
-  const lastDate = (d: BwDay) => lastOf(sessions, d.id)?.date ?? ''
-  return BW_DAYS.reduce((a, d) => (lastDate(d) < lastDate(a) ? d : a))
+  const last = sessions.reduce((a, s) => (s.date >= a.date ? s : a))
+  const i = BW_DAYS.findIndex((d) => d.id === last.plan)
+  return BW_DAYS[(i + 1) % BW_DAYS.length]
 }
 
 /**

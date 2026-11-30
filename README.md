@@ -97,8 +97,8 @@ that is not linked, the answer is 404.
   timer; skipped weeks are left out
 - today's body weight day, planned, when one is due: not on one of the user's resting days,
   not when a body weight session is already done today, and only if the user did body weight
-  in the 7 days before today. It is the first day not done this week (else the one done
-  longest ago), at the level the Body tab proposes
+  in the 7 days before today. It is the day after the one done last (after the
+  last day, the first again), also across weeks, at the level the Body tab proposes
 - today's stretching routine, planned, when one is due: not when a stretching session is
   already done today, and only if the user stretched in the 7 days before today (resting
   days included). It is the routine done longest ago, one never done first; a tie is broken
