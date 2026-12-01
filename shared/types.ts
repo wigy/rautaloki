@@ -79,6 +79,10 @@ export interface User {
   sessions?: Session[]
   /** Days of the week without training, 0 = Monday … 6 = Sunday. Missing is none. */
   restDays?: number[]
+  /** Body weight sessions planned a week, 0-5. Missing is 0. */
+  bodyweightPerWeek?: number
+  /** Stretching routine ids (shared/stretching.ts) planned once a week each. Missing is none. */
+  stretchRoutines?: string[]
 }
 
 /** One exercise of a session as performed. */

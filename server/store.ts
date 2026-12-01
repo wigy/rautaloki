@@ -5,6 +5,8 @@ import { createHash, randomBytes } from 'node:crypto'
 import { readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { DEMO_ID } from '../shared/demo.ts'
+import { BW_PER_WEEK_MAX } from '../shared/sessions.ts'
+import { ROUTINES } from '../shared/stretching.ts'
 import type { Cycle, Performed, Reference, Session, User } from '../shared/types.ts'
 
 export class Store {
@@ -197,6 +199,11 @@ function validateUser(user: User, id: string): void {
     if (!Array.isArray(r) || !r.every((d) => Number.isInteger(d) && d >= 0 && d <= 6) || new Set(r).size !== r.length)
       fail('restDays must be distinct weekdays 0-6')
   }
+  const perWeek = (v: unknown, max: number) => v === undefined || (Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max)
+  if (!perWeek(user.bodyweightPerWeek, BW_PER_WEEK_MAX)) fail(`bodyweightPerWeek must be 0-${BW_PER_WEEK_MAX}`)
+  const routines = user.stretchRoutines
+  if (routines !== undefined && (!Array.isArray(routines) || !routines.every((r) => ROUTINES.some((x) => x.id === r)) || new Set(routines).size !== routines.length))
+    fail('stretchRoutines must be distinct routine ids')
   if (user.sessions !== undefined) {
     if (!Array.isArray(user.sessions)) fail('sessions must be an array')
     const sids = new Set<string>()

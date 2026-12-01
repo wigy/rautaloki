@@ -52,4 +52,12 @@ describe('store', () => {
     for (const bad of [{ start: '2026-11-24', end: '2026-11-24' }, { start: span.end, end: span.start }, { start: span.start }])
       await expect(store.saveUser(u.id, { ...u, sessions: [{ ...session, span: bad as never }] }, undefined)).rejects.toBeInstanceOf(Invalid)
   })
+
+  it('accepts only valid weekly plans', async () => {
+    const store = await fresh()
+    const u = await store.createUser('Anna')
+    await store.saveUser(u.id, { ...u, bodyweightPerWeek: 5, stretchRoutines: ['warm-up', 'hips-back'] }, undefined)
+    for (const bad of [{ bodyweightPerWeek: 6 }, { bodyweightPerWeek: 1.5 }, { stretchRoutines: ['nope'] }, { stretchRoutines: ['warm-up', 'warm-up'] }])
+      await expect(store.saveUser(u.id, { ...u, ...bad }, undefined)).rejects.toBeInstanceOf(Invalid)
+  })
 })

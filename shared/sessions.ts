@@ -90,49 +90,55 @@ export function isRestDay(user: User, date: string): boolean {
   return (user.restDays ?? []).includes(weekday(date))
 }
 
+export const BW_PER_WEEK_MAX = 5
+
 /**
- * The body weight day to do today, if one is due: not on a rest day, not when a session is
- * already done today, and only for someone who did body weight in the 7 days before today.
+ * The days of the week (0 = Monday … 6 = Sunday) planned for `times` sessions, spread
+ * evenly over the days available, from Monday on: 3 of all 7 days is Monday, Wednesday,
+ * Friday. Never more than the days available.
+ */
+export function plannedDays(times: number, available: number[]): number[] {
+  const n = Math.min(times, available.length)
+  return Array.from({ length: n }, (_, i) => available[Math.floor((i * available.length) / n)])
+}
+
+/** How many sessions of a kind were done in the training week of `today`. */
+function countThisWeek(sessions: Session[], today: string): number {
+  const week = weekStart(today)
+  return sessions.filter((s) => weekStart(s.date) === week).length
+}
+
+/**
+ * The body weight day to do today, if one is due: today is one of the days the user's
+ * sessions a week (`bodyweightPerWeek`) are spread over, resting days left out; no body
+ * weight session is done today; and fewer than that many are done this week.
  * The day is the one after the day done last, by date and then by order of entry, going
  * from the last day back to the first; it carries over from one week to the next.
  */
 export function bodyweightDue(user: User, today: string): BwDay | null {
-  if (isRestDay(user, today)) return null
+  const times = user.bodyweightPerWeek ?? 0
+  const available = [0, 1, 2, 3, 4, 5, 6].filter((d) => !(user.restDays ?? []).includes(d))
+  if (!plannedDays(times, available).includes(weekday(today))) return null
   const sessions = sessionsOf(user, 'bodyweight')
-  const weekAgo = addDays(today, -7)
   if (sessions.some((s) => s.date === today)) return null
-  if (!sessions.some((s) => s.date >= weekAgo && s.date < today)) return null
+  if (countThisWeek(sessions, today) >= times) return null
+  if (sessions.length === 0) return BW_DAYS[0]
   const last = sessions.reduce((a, s) => (s.date >= a.date ? s : a))
   const i = BW_DAYS.findIndex((d) => d.id === last.plan)
   return BW_DAYS[(i + 1) % BW_DAYS.length]
 }
 
 /**
- * The stretching routine to do today, if one is due: not when a stretching session is
- * already done today, and only for someone who stretched in the 7 days before today. Rest
- * days count, as stretching suits them. The routine is the one done longest ago (never done
- * first); a tie is broken at random, but the same way all day, so the feed stays put.
+ * The stretching routine to do today, if one is due. Each routine the user chose
+ * (`stretchRoutines`) is planned once a week, in the order of ROUTINES, on days spread
+ * evenly over the whole week, resting days included, as stretching suits them: all three
+ * are Monday, Wednesday and Friday. A routine already done this week is not planned again;
+ * one not done on its day is skipped until next week.
  */
 export function stretchDue(user: User, today: string): Routine | null {
-  const sessions = sessionsOf(user, 'stretch')
-  const weekAgo = addDays(today, -7)
-  if (sessions.some((s) => s.date === today)) return null
-  if (!sessions.some((s) => s.date >= weekAgo && s.date < today)) return null
-  const lastDate = (r: Routine) => lastOf(sessions, r.id)?.date ?? ''
-  const oldest = ROUTINES.map(lastDate).reduce((a, d) => (d < a ? d : a))
-  const ties = ROUTINES.filter((r) => lastDate(r) === oldest)
-  return ties[hash(`${user.id}/${today}`) % ties.length]
-}
-
-/** A non-negative 32-bit hash (FNV-1a) of a string. */
-function hash(text: string): number {
-  let h = 0x811c9dc5
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193)
-  return h >>> 0
-}
-
-function addDays(date: string, days: number): string {
-  const d = new Date(`${date}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
+  const chosen = ROUTINES.filter((r) => (user.stretchRoutines ?? []).includes(r.id))
+  const slot = plannedDays(chosen.length, [0, 1, 2, 3, 4, 5, 6]).indexOf(weekday(today))
+  if (slot < 0) return null
+  const r = chosen[slot]
+  return doneThisWeek(sessionsOf(user, 'stretch'), r.id, today) ? null : r
 }

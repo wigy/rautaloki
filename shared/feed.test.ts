@@ -101,70 +101,73 @@ describe('exercise feed', () => {
 
   describe('body weight due today', () => {
     const bw = (date: string, plan = 'bw-day-1') => ({ id: `${date}-${plan}`, kind: 'bodyweight' as const, plan, date, seconds: 40, exercises: [] })
-    const due = (u: User) => exerciseFeed(u, ref, TODAY).events.filter((e) => e.id.startsWith('due/'))
+    const due = (u: User, today = TODAY) => exerciseFeed(u, ref, today).events.filter((e) => e.id.startsWith('due/'))
+    const weekly = (times: number, sessions: User['sessions'] = [], restDays?: number[]): User => ({ ...user([], sessions), bodyweightPerWeek: times, restDays })
 
-    it('plans the day after the one done last, at the last level, after body weight in the past week', () => {
-      expect(due(user([], [bw('2026-11-23')]))).toEqual([
+    it('plans the day after the one done last, at the last level', () => {
+      expect(due(weekly(3, [bw('2026-11-23')]))).toEqual([
         expect.objectContaining({ title: 'Body weight, Day 2', start: TODAY, end: '2026-11-26', allDay: true, status: 'planned', kind: 'bodyweight' }),
       ])
-      expect(due(user([], [bw('2026-11-23')]))[0].description).toMatch(/^Level 40:20: /)
+      expect(due(weekly(3, [bw('2026-11-23')]))[0].description).toMatch(/^Level 40:20: /)
+      expect(due(weekly(3))[0].title).toBe('Body weight, Day 1')
     })
 
-    it('counts the 7 days before today, from last week too', () => {
-      expect(due(user([], [bw('2026-11-18')]))).toHaveLength(1)
-      expect(due(user([], [bw('2026-11-17')]))).toHaveLength(0)
+    it('spreads the times a week evenly over the days not resting', () => {
+      const days = (u: User) => [0, 1, 2, 3, 4, 5, 6].filter((d) => due(u, addDays('2026-11-23', d)).length > 0)
+      expect(days(weekly(0))).toEqual([])
+      expect(days(weekly(1))).toEqual([0])
+      expect(days(weekly(2))).toEqual([0, 3])
+      expect(days(weekly(3))).toEqual([0, 2, 4])
+      expect(days(weekly(5))).toEqual([0, 1, 2, 4, 5])
+      expect(days(weekly(3, [], [0, 6]))).toEqual([1, 2, 4])
+      expect(days(weekly(5, [], [0, 2, 4]))).toEqual([1, 3, 5, 6])
+      expect(days({ ...user([]), restDays: [] })).toEqual([])
     })
 
-    it('leaves it out on a rest day, when done today, and without recent body weight', () => {
-      const recent = [bw('2026-11-23')]
-      expect(due({ ...user([], recent), restDays: [2] })).toHaveLength(0) // Wednesday
-      expect(due({ ...user([], recent), restDays: [0, 6] })).toHaveLength(1)
-      expect(due(user([], [...recent, bw(TODAY, 'bw-day-2')]))).toHaveLength(0)
-      expect(due(user([], []))).toHaveLength(0)
+    it('leaves it out when done today, or done that many times this week', () => {
+      expect(due(weekly(3, [bw(TODAY, 'bw-day-2')]))).toHaveLength(0)
+      expect(due(weekly(2, [bw('2026-11-23'), bw('2026-11-24')]), '2026-11-26')).toHaveLength(0)
+      expect(due(weekly(3, [bw('2026-11-23'), bw('2026-11-24')]))).toHaveLength(1)
     })
 
     it('goes on from the day done last across weeks, and from the last day to the first', () => {
-      expect(due(user([], [bw('2026-11-19', 'bw-day-1')]))[0].title).toBe('Body weight, Day 2')
-      expect(due(user([], [bw('2026-11-23', 'bw-day-3'), bw('2026-11-24', 'bw-day-1')]))[0].title).toBe('Body weight, Day 2')
-      expect(due(user([], [bw('2026-11-24', 'bw-day-2'), bw('2026-11-24', 'bw-day-4')]))[0].title).toBe('Body weight, Day 5')
-      expect(due(user([], [bw('2026-11-24', 'bw-day-5')]))[0].title).toBe('Body weight, Day 1')
+      expect(due(weekly(3, [bw('2026-11-19', 'bw-day-1')]))[0].title).toBe('Body weight, Day 2')
+      expect(due(weekly(3, [bw('2026-11-17', 'bw-day-3'), bw('2026-11-18', 'bw-day-1')]))[0].title).toBe('Body weight, Day 2')
+      expect(due(weekly(3, [bw('2026-11-20', 'bw-day-2'), bw('2026-11-20', 'bw-day-4')]))[0].title).toBe('Body weight, Day 5')
+      expect(due(weekly(3, [bw('2026-11-20', 'bw-day-5')]))[0].title).toBe('Body weight, Day 1')
     })
   })
 
   describe('stretching due today', () => {
     const st = (date: string, plan: string) => ({ id: `${date}-${plan}`, kind: 'stretch' as const, plan, date, seconds: 45, exercises: [] })
     const due = (u: User, today = TODAY) => exerciseFeed(u, ref, today).events.filter((e) => e.id.startsWith('due/stretch/'))
+    const chosen = (routines: string[], sessions: User['sessions'] = [], restDays?: number[]): User => ({ ...user([], sessions), stretchRoutines: routines, restDays })
+    const week = (u: User) =>
+      [0, 1, 2, 3, 4, 5, 6].map((d) => due(u, addDays('2026-11-23', d))[0]?.title ?? '-')
 
-    it('plans the routine done longest ago, after stretching in the past week', () => {
-      const sessions = [st('2026-11-01', 'hips-back'), st('2026-11-10', 'warm-up'), st('2026-11-20', 'full-body')]
-      expect(due(user([], sessions))).toEqual([
-        expect.objectContaining({ title: 'Hips and back', start: TODAY, end: '2026-11-26', allDay: true, status: 'planned', kind: 'stretch' }),
+    it('plans each routine chosen once a week, spread over the week, rest days included', () => {
+      const all = ['warm-up', 'full-body', 'hips-back']
+      expect(week(chosen(all))).toEqual(['Warm-up', '-', 'Full body', '-', 'Hips and back', '-', '-'])
+      expect(week(chosen(all, [], [0, 2, 4]))).toEqual(['Warm-up', '-', 'Full body', '-', 'Hips and back', '-', '-'])
+      expect(week(chosen(['hips-back', 'warm-up']))).toEqual(['Warm-up', '-', '-', 'Hips and back', '-', '-', '-'])
+      expect(week(chosen(['full-body']))).toEqual(['Full body', '-', '-', '-', '-', '-', '-'])
+      expect(week(chosen([]))).toEqual(['-', '-', '-', '-', '-', '-', '-'])
+      expect(week(user([]))).toEqual(['-', '-', '-', '-', '-', '-', '-'])
+      expect(due(chosen(all))).toEqual([
+        expect.objectContaining({ title: 'Full body', start: TODAY, end: '2026-11-26', allDay: true, status: 'planned', kind: 'stretch' }),
       ])
-      expect(due(user([], sessions))[0].description).toMatch(/^Hold 45 s: Kneeling hip flexor stretch, /)
     })
 
-    it('counts the 7 days before today, rest days included', () => {
-      expect(due(user([], [st('2026-11-18', 'warm-up')]))).toHaveLength(1)
-      expect(due(user([], [st('2026-11-17', 'warm-up')]))).toHaveLength(0)
-      expect(due({ ...user([], [st('2026-11-23', 'warm-up')]), restDays: [2] })).toHaveLength(1)
+    it('gives a static routine the hold done last', () => {
+      expect(due(chosen(['warm-up', 'full-body', 'hips-back'], [st('2026-11-01', 'full-body')]))[0].description).toMatch(/^Hold 45 s: /)
     })
 
-    it('leaves it out when stretched today or without recent stretching', () => {
-      expect(due(user([], [st('2026-11-23', 'warm-up'), st(TODAY, 'full-body')]))).toHaveLength(0)
-      expect(due(user([], []))).toHaveLength(0)
-    })
-
-    it('picks among routines never done, the same all day but not every day', () => {
-      const titles = new Set<string>()
-      for (let d = 0; d < 30; d++) {
-        const day = addDays('2026-11-24', d)
-        const v = user([], [st(addDays(day, -1), 'warm-up')])
-        const [e] = due(v, day)
-        expect(['Full body', 'Hips and back']).toContain(e.title)
-        expect(due(v, day)[0].title).toBe(e.title)
-        titles.add(e.title)
-      }
-      expect(titles.size).toBe(2)
+    it('leaves out a routine already done this week, but not one done last week', () => {
+      const all = ['warm-up', 'full-body', 'hips-back']
+      expect(due(chosen(all, [st('2026-11-23', 'full-body')]))).toHaveLength(0)
+      expect(due(chosen(all, [st(TODAY, 'full-body')]))).toHaveLength(0)
+      expect(due(chosen(all, [st('2026-11-22', 'full-body')]))).toHaveLength(1)
+      expect(due(chosen(all, [st(TODAY, 'warm-up')]))).toHaveLength(1)
     })
   })
 })

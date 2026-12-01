@@ -12,9 +12,9 @@
 //   performance so far, which is what the proposal will be if that holds; TEST no weight
 // - a body weight or stretching session: its day, or the time it ran, done
 // - today's body weight day, planned, when one is due (shared/sessions.ts bodyweightDue):
-//   not on the user's rest days, and only after body weight in the 7 days before
+//   on the days the user's sessions a week are spread over, rest days left out
 // - today's stretching routine, planned, when one is due (shared/sessions.ts stretchDue):
-//   only after stretching in the 7 days before; the routine done longest ago
+//   each routine the user chose once a week, on days spread over the week
 // Skipped weeks ("-") are left out.
 
 import { bwDay, bwExercise, bwLevel } from './bodyweight.ts'

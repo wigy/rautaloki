@@ -95,15 +95,13 @@ that is not linked, the answer is 404.
   carry no weight
 - body weight and stretching sessions: their day, or the time they ran if done through the
   timer; skipped weeks are left out
-- today's body weight day, planned, when one is due: not on one of the user's resting days,
-  not when a body weight session is already done today, and only if the user did body weight
-  in the 7 days before today. It is the day after the one done last (after the
-  last day, the first again), also across weeks, at the level the Body tab proposes
-- today's stretching routine, planned, when one is due: not when a stretching session is
-  already done today, and only if the user stretched in the 7 days before today (resting
-  days included). It is the routine done longest ago, one never done first; a tie is broken
-  at random, but the same way all day so the event stays put, with the hold the Stretch
-  tab proposes
+- today's body weight day, planned, when one is due: today is one of the days the user's
+  body weight sessions a week are spread over (see Settings), none is done today, and fewer
+  than that many are done this week. It is the day after the one done last (after the last
+  day, the first again; Day 1 if none), also across weeks, at the level the Body tab proposes
+- today's stretching routine, planned, when one is due: each routine chosen in Settings
+  once a week, on its day (see Settings), unless already done this week; one not done on
+  its day waits until next week. With the hold the Stretch tab proposes
 
 An event has `allDay`: when true, `start` and `end` are dates (`end` exclusive), otherwise
 ISO instants.
@@ -138,7 +136,7 @@ writer, so run one instance only.
 | `data/catalog.json` | exercises: main/other muscles, equipment, level, reference URL |
 | `data/programs.json` | programs: per week a scheme and a percentage of the old best |
 | `data/weights.json` | loadable weights per equipment kind with the plates that make them |
-| `data/users/<id>.json` | one user: name, all their cycles, timer tempo per exercise, body weight and stretching sessions, and resting days |
+| `data/users/<id>.json` | one user: name, all their cycles, timer tempo per exercise, body weight and stretching sessions, and settings |
 | `data/logins.json` | Google account email → user id, never sent to the UI |
 | `data/secret` | the key session cookies are signed with |
 
@@ -229,9 +227,18 @@ Behm & Chaouachi 2011, [A review of the acute effects of static and dynamic stre
 
 ## Settings
 
-The ⚙ button in the header opens the settings: **Resting days**, a Monday-Sunday toggle
-each, kept in the user's file as `restDays` (0 = Monday … 6 = Sunday). On a resting day the
-exercise feed plans no body weight training for planner.
+The ⚙ button in the header opens the settings, kept in the user's file:
+
+- **Body weight**, 0-5 times a week (`bodyweightPerWeek`, missing is 0)
+- **Stretching**, a toggle for each routine to do once a week (`stretchRoutines`, routine ids)
+- **Resting days**, a Monday-Sunday toggle each (`restDays`, 0 = Monday … 6 = Sunday)
+
+The exercise feed plans the sessions on days spread evenly over the week from Monday:
+3 times is Monday, Wednesday and Friday. Body weight leaves out the resting days (3 times
+with Monday and Sunday resting is Tuesday, Wednesday and Friday) and plans nothing once
+that many sessions are done this week. Stretching does not leave out resting days; the
+routines chosen take the days in the Stretch tab's order (all three: Warm-up Monday, Full
+body Wednesday, Hips and back Friday).
 
 ## Stopwatch
 
