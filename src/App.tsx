@@ -10,13 +10,24 @@ import { Records } from './views/Records.tsx'
 import { Settings } from './views/Settings.tsx'
 import { Stopwatch } from './views/Stopwatch.tsx'
 import { Stretching } from './views/Stretching.tsx'
+import { Today } from './views/Today.tsx'
 import { Training } from './views/Training.tsx'
 
-export type View = 'training' | 'new' | 'bodyweight' | 'stretch' | 'records' | 'history' | 'account' | 'settings'
+export type View =
+  | 'today'
+  | 'training'
+  | 'new'
+  | 'bodyweight'
+  | 'stretch'
+  | 'records'
+  | 'history'
+  | 'account'
+  | 'settings'
 export type Update = (change: (user: User) => User) => void
 
 // New cycle is reached from the Lifts tab, and counts as part of it.
 const TABS: [View, string][] = [
+  ['today', 'Today'],
   ['training', 'Lifts'],
   ['bodyweight', 'Body'],
   ['stretch', 'Stretch'],
@@ -40,7 +51,7 @@ export function App() {
   const [me, setMe] = useState<Me | null>()
   const [ref, setRef] = useState<Reference>()
   const [user, setUser] = useState<User>()
-  const [view, setView] = useState<View>('training')
+  const [view, setView] = useState<View>('today')
   const [exercise, setExercise] = useState<string>()
   const [error, setError] = useState<string>()
   const [saving, setSaving] = useState(false)
@@ -69,7 +80,7 @@ export function App() {
   useEffect(() => {
     if (!me) return
     setUser(undefined)
-    setView('training')
+    setView('today')
     getReference().then(setRef).catch(fail)
     load(me.id).catch(fail)
   }, [me, load, fail])
@@ -170,6 +181,8 @@ export function App() {
       <main>
         {!user ? (
           <p className="muted">Loading…</p>
+        ) : view === 'today' ? (
+          <Today data={ref} user={user} update={update} go={go} />
         ) : view === 'training' ? (
           <Training data={ref} user={user} update={update} go={go} />
         ) : view === 'new' ? (

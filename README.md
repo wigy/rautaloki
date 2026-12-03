@@ -177,6 +177,14 @@ All in `shared/training.ts`:
   result or skip, falls in the current week is shown below the others, dimmed and
   ticked, with every control still usable
 
+## Today
+
+The *Today* tab, the front page, shows this week as planner's calendar gets it from the
+exercise feed (`shared/feed.ts`): first what to do, this week's lifts and the body weight
+day and stretching routine due today by the settings below; then what is done this week,
+newest first, dimmed and ticked. A body weight session done today moves from the top to
+there. Tapping an item opens its tab.
+
 ## Timer
 
 The ▶ Timer button on a training card runs the week's sets and speaks the calls aloud
@@ -233,7 +241,7 @@ The ⚙ button in the header opens the settings, kept in the user's file:
 - **Stretching**, a toggle for each routine to do once a week (`stretchRoutines`, routine ids)
 - **Resting days**, a Monday-Sunday toggle each (`restDays`, 0 = Monday … 6 = Sunday)
 
-The exercise feed plans the sessions on days spread evenly over the week from Monday:
+The exercise feed, and with it the Today tab, plans the sessions on days spread evenly over the week from Monday:
 3 times is Monday, Wednesday and Friday. Body weight leaves out the resting days (3 times
 with Monday and Sunday resting is Tuesday, Wednesday and Friday) and plans nothing once
 that many sessions are done this week. Stretching does not leave out resting days; the
