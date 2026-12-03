@@ -122,10 +122,31 @@ export function bodyweightDue(user: User, today: string): BwDay | null {
   const sessions = sessionsOf(user, 'bodyweight')
   if (sessions.some((s) => s.date === today)) return null
   if (countThisWeek(sessions, today) >= times) return null
-  if (sessions.length === 0) return BW_DAYS[0]
+  return BW_DAYS[(lastBwDay(sessions) + 1) % BW_DAYS.length]
+}
+
+/** Index in BW_DAYS of the body weight day done last, by date and then by order of entry; -1 if none. */
+function lastBwDay(sessions: Session[]): number {
+  if (sessions.length === 0) return -1
   const last = sessions.reduce((a, s) => (s.date >= a.date ? s : a))
-  const i = BW_DAYS.findIndex((d) => d.id === last.plan)
-  return BW_DAYS[(i + 1) % BW_DAYS.length]
+  return BW_DAYS.findIndex((d) => d.id === last.plan)
+}
+
+/**
+ * The body weight days in the order to do them: from the one after the day done last,
+ * round to that day itself. Days done in the current round (from Day 1 up to the day done
+ * last, which may be in an earlier week) or done this week count as done and go below the
+ * others, still in that order. After the last day a new round starts and none is done.
+ */
+export function bwDayOrder(user: User, today: string): { day: BwDay; done: boolean }[] {
+  const sessions = sessionsOf(user, 'bodyweight')
+  const last = lastBwDay(sessions)
+  const round = last === BW_DAYS.length - 1 ? -1 : last
+  const order = BW_DAYS.map((_, i) => BW_DAYS[(last + 1 + i) % BW_DAYS.length]).map((day) => ({
+    day,
+    done: BW_DAYS.indexOf(day) <= round || doneThisWeek(sessions, day.id, today),
+  }))
+  return [...order.filter((d) => !d.done), ...order.filter((d) => d.done)]
 }
 
 /**

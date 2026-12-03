@@ -211,7 +211,10 @@ each rest, "go" at the start, and counts the last three seconds; at 60:00 there 
 and the next exercise is called by name. An exercise counts as performed once its work
 has run 3 s; at the end the repeats of each performed one can be entered (optional, none
 for holds), and *Save* stores the session. *Log without timer* records one by hand.
-A day done this week goes below the others, dimmed and ticked, as cycles do.
+The days are listed in the order to do them, from the one after the day done last
+(`bwDayOrder` in `shared/sessions.ts`). Days done in the current round, from Day 1 up to
+that day, even in an earlier week, or done this week go below the others, dimmed and
+ticked, as cycles do; after Day 5 a new round starts.
 Every exercise has a picture (`src/assets/icons/ex-bw-*.webp`), shown in the list, the
 how-to and the timer.
 

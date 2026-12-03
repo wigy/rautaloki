@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import {
-  BW_DAYS,
   BW_GENERAL,
   BW_ROUNDS,
   BW_WORK_MAX,
@@ -13,7 +12,7 @@ import {
 import { bwPlan } from '../../shared/intervals.ts'
 import {
   addSession,
-  doneThisWeek,
+  bwDayOrder,
   lastOf,
   lastReps,
   newSession,
@@ -33,18 +32,16 @@ import { SessionList } from './Sessions.tsx'
 export function BodyWeight(ctx: Ctx) {
   const sessions = sessionsOf(ctx.user, 'bodyweight')
   const now = today()
-  // Days already done this week go below the rest (the sort is stable).
-  const days = [...BW_DAYS].sort(
-    (a, b) => Number(doneThisWeek(sessions, a.id, now)) - Number(doneThisWeek(sessions, b.id, now)),
-  )
+  // The next day first; days done in this round or this week below.
+  const days = bwDayOrder(ctx.user, now)
   return (
     <>
       <p className="muted intro">
         Interval training without weights, {BW_ROUNDS} rounds of each day's exercises. The level is work:rest seconds
         of each minute.
       </p>
-      {days.map((d) => (
-        <DayCard key={d.id} ctx={ctx} day={d} sessions={sessions} doneNow={doneThisWeek(sessions, d.id, now)} />
+      {days.map(({ day, done }) => (
+        <DayCard key={day.id} ctx={ctx} day={day} sessions={sessions} doneNow={done} />
       ))}
       <SessionList
         sessions={sessions}
@@ -85,7 +82,7 @@ function DayCard({ ctx, day, sessions, doneNow }: { ctx: Ctx; day: BwDay; sessio
   return (
     <section className={doneNow ? 'card week-done' : 'card'}>
       {doneNow && (
-        <span className="week-tick" role="img" aria-label="Done this week" title="Done this week">
+        <span className="week-tick" role="img" aria-label="Done this round" title="Done this round">
           ✓
         </span>
       )}

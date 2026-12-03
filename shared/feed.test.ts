@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { addDays, exerciseFeed } from './feed.ts'
+import { bwDayOrder } from './sessions.ts'
 import type { Cycle, Reference, User } from './types.ts'
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'))
@@ -169,5 +170,31 @@ describe('exercise feed', () => {
       expect(due(chosen(all, [st('2026-11-22', 'full-body')]))).toHaveLength(1)
       expect(due(chosen(all, [st(TODAY, 'warm-up')]))).toHaveLength(1)
     })
+  })
+})
+
+describe('body weight day order', () => {
+  const bw = (date: string, plan: string) => ({ id: `${date}-${plan}`, kind: 'bodyweight' as const, plan, date, seconds: 40, exercises: [] })
+  const order = (sessions: User['sessions']) =>
+    bwDayOrder(user([], sessions), TODAY).map(({ day, done }) => `${day.name}${done ? ' done' : ''}`)
+
+  it('starts at Day 1 with nothing done', () => {
+    expect(order([])).toEqual(['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5'])
+  })
+
+  it('puts a day done last week below, as the next round goes on from it', () => {
+    expect(order([bw('2026-11-19', 'bw-day-1')])).toEqual(['Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 1 done'])
+    expect(order([bw('2026-11-12', 'bw-day-1'), bw('2026-11-19', 'bw-day-2'), bw('2026-11-24', 'bw-day-3')])).toEqual([
+      'Day 4',
+      'Day 5',
+      'Day 1 done',
+      'Day 2 done',
+      'Day 3 done',
+    ])
+  })
+
+  it('starts a new round after the last day, keeping days done this week below', () => {
+    expect(order([bw('2026-11-19', 'bw-day-5')])).toEqual(['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5'])
+    expect(order([bw('2026-11-24', 'bw-day-5')])).toEqual(['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5 done'])
   })
 })
