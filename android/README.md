@@ -98,6 +98,11 @@ on a phone with `adb install` to try it). Every upload to Play needs a higher
 
   > Rautaloki is a weight training log for lifters who train in cycles.
   >
+  > TODAY
+  > See at a glance what to train: this week's lifts, and today's body weight and
+  > stretching as planned from your settings (times a week, routines, resting days).
+  > What you have done this week is listed below.
+  >
   > LIFTING CYCLES
   > Pick an exercise and a program, enter your old best, and Rautaloki works out every
   > week's target weight and shows the plates to load. Enter what you lifted; the next
@@ -125,6 +130,13 @@ on a phone with `adb install` to try it). Every upload to Play needs a higher
   > • Try the demo first: no account needed
   >
   > No ads. Made in Finland by Dataplug Oy.
+
+- **What's new** (release notes, 500 characters at most), latest release first:
+  - 1.0.1 (2):
+
+    > New Today page: this week's lifts and today's body weight and stretching first, what
+    > you have done below. Set body weight times a week, stretching routines and resting
+    > days in Settings. The Body tab goes on from the day after the one you did last.
 
 - **App icon:** `../public/icon-512.png`
 - **Feature graphic:** `store/feature-graphic.png`

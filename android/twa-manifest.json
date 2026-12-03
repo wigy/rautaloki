@@ -4,8 +4,6 @@
   "name": "Rautaloki",
   "launcherName": "Rautaloki",
   "display": "standalone",
-  "displayOverride": [],
-  "orientation": "portrait",
   "themeColor": "#1B1D21",
   "themeColorDark": "#1B1D21",
   "navigationColor": "#1B1D21",
@@ -22,22 +20,27 @@
     "path": "/home/wigy/.config/rautaloki-android/upload.jks",
     "alias": "upload"
   },
-  "appVersionCode": 1,
-  "appVersion": "1.0.0",
+  "appVersionName": "1.0.1",
+  "appVersionCode": 2,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://rautaloki.dataplug-oy.com/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
-  "alphaDependencies": { "enabled": false },
+  "alphaDependencies": {
+    "enabled": false
+  },
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://rautaloki.dataplug-oy.com/",
   "minSdkVersion": 24,
+  "orientation": "portrait",
   "fingerprints": [],
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "protocolHandlers": [],
-  "fileHandlers": []
+  "fileHandlers": [],
+  "displayOverride": [],
+  "appVersion": "1.0.1"
 }
