@@ -1282,3 +1282,21 @@ header .link {
 .today-empty {
   padding: 20px 0;
 }
+
+.today-start {
+  margin: 12px 2px;
+}
+
+.today-start ol {
+  margin: 8px 0;
+  padding-left: 1.4em;
+}
+
+.today-start li {
+  margin: 6px 0;
+}
+
+.today-start .link {
+  min-height: 0;
+  padding: 0;
+}

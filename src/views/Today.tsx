@@ -54,10 +54,12 @@ export function Today(ctx: Ctx) {
             <Item key={e.id} event={e} when={e.kind === 'lift' ? 'This week' : 'Today'} go={ctx.go} />
           ))}
         </ul>
+      ) : done.length ? (
+        <p className="empty today-empty">All done for now.</p>
       ) : (
-        <p className="empty today-empty">{done.length ? 'All done for now.' : 'Nothing planned for today.'}</p>
+        <GettingStarted go={ctx.go} />
       )}
-      {unset && (
+      {unset && (todo.length > 0 || done.length > 0) && (
         <p className="muted small today-hint">
           Body weight and stretching are planned from the{' '}
           <button className="link" onClick={() => ctx.go('settings')}>
@@ -77,6 +79,31 @@ export function Today(ctx: Ctx) {
         </>
       )}
     </>
+  )
+}
+
+/** Shown when nothing is planned or done: how the page gets filled. */
+function GettingStarted({ go }: { go: Ctx['go'] }) {
+  return (
+    <div className="today-start">
+      <p>Nothing planned yet. This page lists what to do this week:</p>
+      <ol>
+        <li>
+          <button className="link" onClick={() => go('new')}>
+            Start a lift cycle
+          </button>{' '}
+          on the Lifts tab. Its weekly sessions show up here.
+        </li>
+        <li>
+          Choose how often to weigh in and which stretches to do in the{' '}
+          <button className="link" onClick={() => go('settings')}>
+            settings
+          </button>
+          .
+        </li>
+        <li>Tap an item to open it, and log it there. What is done moves below.</li>
+      </ol>
+    </div>
   )
 }
 
